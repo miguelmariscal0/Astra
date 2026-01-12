@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menu Test</title>
+    <style>
+      /* Global Reset */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-color: #040017;
+        --accent-color: #ffd905;
+        --text-color: #e9e9eb;
+        --menu-width: 280px;
+        --transition-speed: 0.4s;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #e9e9eb;
+        color: #333;
+        overflow-x: hidden;
+        min-height: 200vh; /* Make page scrollable to test sticky */
+      }
+
+      header {
+        background: #040017;
+        color: #fff;
+        padding: 20px;
+        text-align: center;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      header img {
+        height: 50px;
+      }
+
+      /* Menu Trigger - COMPLETELY ISOLATED */
+      .menu {
+        position: fixed;
+        top: 30px;
+        left: 30px;
+        width: 50px;
+        height: 50px;
+        display: flex; /* Keep this for centering the menu-icon within the 50x50 area */
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        z-index: 1001;
+        /* background: rgba(255, 0, 0, 0.1); */ /* Removed debug background */
+      }
+
+      .menu-icon {
+        width: 30px;
+        height: 22px; /* This defines the total height the bars occupy */
+        cursor: pointer;
+        position: relative; /* Crucial for absolute positioning of bars */
+      }
+
+      .menu-icon .bar {
+        height: 3px;
+        width: 100%;
+        background-color: #ffd905;
+        border-radius: 2px;
+        transition: all 0.4s ease;
+        position: absolute; /* Make bars absolute for precise control */
+        left: 0; /* Align bars to the left of their parent (.menu-icon) */
+      }
+
+      .menu-icon .bar:nth-child(1) {
+        top: 0; /* Top bar starts at the top */
+      }
+
+      .menu-icon .bar:nth-child(2) {
+        top: 50%; /* Middle bar starts at the vertical center */
+        transform: translateY(-50%); /* Adjust for its own height */
+      }
+
+      .menu-icon .bar:nth-child(3) {
+        bottom: 0; /* Bottom bar starts at the bottom */
+      }
+
+      /* X Animation */
+      .menu-icon.active .bar:nth-child(1) {
+        top: 50%; /* Move to center */
+        transform: translateY(-50%) rotate(45deg); /* Rotate for X */
+      }
+
+      .menu-icon.active .bar:nth-child(2) {
+        opacity: 0; /* Hide middle bar */
+      }
+
+      .menu-icon.active .bar:nth-child(3) {
+        bottom: 50%; /* Move to center */
+        transform: translateY(50%) rotate(-45deg); /* Rotate for X */
+      }
+
+      /* Side Menu */
+      .side-menu {
+        position: fixed;
+        top: 0;
+        left: -280px; /* Hidden by default */
+        width: 280px;
+        height: 100%;
+        background-color: rgba(4, 0, 23, 0.95);
+        backdrop-filter: blur(10px);
+        display: flex;
+        flex-direction: column;
+        padding-top: 100px;
+        transition: left 0.4s ease;
+        z-index: 1000;
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .side-menu a {
+        position: relative;
+        padding: 15px 30px;
+        text-decoration: none;
+        color: #e9e9eb;
+        font-size: 24px;
+        font-weight: 500;
+        transition: all 0.4s;
+      }
+
+      .side-menu a::after {
+        content: "";
+        position: absolute;
+        left: 30px;
+        bottom: 10px;
+        width: 0;
+        height: 2px;
+        background-color: #ffd905;
+        transition: width 0.4s ease;
+      }
+
+      .side-menu a:hover::after {
+        width: calc(100% - 60px);
+      }
+
+      .side-menu a.active {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .side-menu.active {
+        left: 0; /* Visible when active */
+      }
+
+      /* Overlay */
+      .menu-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+
+      .menu-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* Content for testing */
+      .content {
+        padding: 40px 20px;
+        max-width: 1200px;
+        margin: auto;
+      }
+
+      .content h2 {
+        margin-bottom: 20px;
+        font-size: 24px;
+      }
+
+      .content p {
+        margin-bottom: 20px;
+        line-height: 1.6;
+      }
+
+      /* Debug info */
+      .debug-info {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        z-index: 2000;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="menu" id="menu-container">
+        <div class="menu-icon" id="menu-icon">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+
+      <div style="color: #ffd905; font-size: 24px; font-weight: bold">
+        ASTRA AGENCY
+      </div>
+    </header>
+
+    <div id="side-menu" class="side-menu">
+      <a href="#talento">Talento</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+
+    <div id="menu-overlay" class="menu-overlay"></div>
+
+    <div class="content">
+      <h2>Test Content</h2>
+      <p>
+        Scroll down to test the sticky header. The menu icon should remain
+        visible and functional.
+      </p>
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+        tempor incididunt ut labore et dolore magna aliqua.
+      </p>
+      <p>
+        Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi
+        ut aliquip ex ea commodo consequat.
+      </p>
+      <p>
+        Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
+        dolore eu fugiat nulla pariatur.
+      </p>
+      <p>
+        Excepteur sint occaecat cupidatat non proident, sunt in culpa qui
+        officia deserunt mollit anim id est laborum.
+      </p>
+
+      <h2>More Content</h2>
+      <p>This content makes the page long enough to test scrolling behavior.</p>
+      <p>
+        The header should stick to the top, and the menu should work properly.
+      </p>
+      <p>
+        Click the menu icon (yellow bars) to test the animation and
+        functionality.
+      </p>
+
+      <div
+        style="
+          height: 100vh;
+          background: linear-gradient(45deg, #f0f0f0, #d0d0d0);
+          margin: 20px 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+        "
+      >
+        Scroll Test Area
+      </div>
+
+      <h2>Final Section</h2>
+      <p>
+        If you can see the menu icon as yellow bars in the top-left, and it
+        animates to an X when clicked, then it's working correctly!
+      </p>
+    </div>
+
+    <div class="debug-info" id="debug-info">
+      Menu State: <span id="menu-state">Closed</span><br />
+      Click Count: <span id="click-count">0</span>
+    </div>
+
+    <script>
+      console.log("🔥 Script starting...");
+
+      // Debug counters
+      let clickCount = 0;
+      const debugInfo = document.getElementById("debug-info");
+      const menuState = document.getElementById("menu-state");
+      const clickCountEl = document.getElementById("click-count");
+
+      // Get elements
+      const menuContainer = document.getElementById("menu-container");
+      const menuIcon = document.getElementById("menu-icon");
+      const sideMenu = document.getElementById("side-menu");
+      const menuOverlay = document.getElementById("menu-overlay");
+
+      console.log("🔍 Elements found:", {
+        menuContainer: !!menuContainer,
+        menuIcon: !!menuIcon,
+        sideMenu: !!sideMenu,
+        menuOverlay: !!menuOverlay,
+      });
+
+      // Add click listener to menuIcon directly
+      menuIcon.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        clickCount++;
+        clickCountEl.textContent = clickCount;
+
+        console.log("🖱️ Menu icon clicked!", clickCount);
+        toggleMenu();
+      });
+
+      menuOverlay.addEventListener("click", closeMenu);
+
+      function toggleMenu() {
+        console.log("🔄 Toggle menu function called");
+
+        const isActive = menuIcon.classList.contains("active");
+        console.log("📊 Current state - isActive:", isActive);
+
+        if (isActive) {
+          // Close menu
+          menuIcon.classList.remove("active");
+          sideMenu.classList.remove("active");
+          menuOverlay.classList.remove("active");
+          document.body.style.overflow = "";
+          menuState.textContent = "Closed";
+          console.log("❌ Menu closed");
+        } else {
+          // Open menu
+          menuIcon.classList.add("active");
+          sideMenu.classList.add("active");
+          menuOverlay.classList.add("active");
+          document.body.style.overflow = "hidden";
+          menuState.textContent = "Open";
+          console.log("✅ Menu opened");
+        }
+      }
+
+      function closeMenu() {
+        console.log("🚪 Close menu function called");
+        menuIcon.classList.remove("active");
+        sideMenu.classList.remove("active");
+        menuOverlay.classList.remove("active");
+        document.body.style.overflow = "";
+        menuState.textContent = "Closed";
+      }
+
+      // Link click handling
+      const links = sideMenu.querySelectorAll("a");
+      links.forEach((link, index) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault(); // Prevent navigation for testing
+          console.log(`🔗 Link ${index + 1} clicked`);
+
+          // Remove active class from all links
+          links.forEach((l) => l.classList.remove("active"));
+          // Add active class to clicked link
+          link.classList.add("active");
+          // Close menu
+          closeMenu();
+        });
+      });
+
+      // Handle escape key
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && sideMenu.classList.contains("active")) {
+          console.log("⌨️ Escape key pressed");
+          closeMenu();
+        }
+      });
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 768 && sideMenu.classList.contains("active")) {
+          console.log("📱 Window resized, closing menu");
+          closeMenu();
+        }
+      });
+
+      console.log("✅ Script setup complete!");
+    </script>
+  </body>
+</html>

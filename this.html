@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Astra Agency</title>
+
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- GSAP & Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" src="./styles.css" />
+    <style>
+      /* Global Reset */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-color: #040017;
+        --accent-color: #ffd905;
+        --text-color: #e9e9eb;
+        --menu-width: 280px;
+        --transition-speed: 0.4s;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden;
+        background: var(--primary-color);
+        font-family: Arial, sans-serif;
+        position: relative;
+      }
+
+      .container {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* Header Section with Logo & Menu */
+      .home {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+      }
+
+      .logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .logo img {
+        /* increased maximum scaling */
+        width: clamp(200px, 25vw, 400px);
+        height: auto;
+        transition: all var(--transition-speed) ease;
+      }
+
+      /* Menu Trigger */
+      .menu {
+        position: fixed;
+        top: 30px;
+        left: 30px;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        z-index: 1001;
+        transition: all var(--transition-speed) ease;
+      }
+
+      .menu-icon {
+        width: 30px;
+        height: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        cursor: pointer;
+      }
+
+      .menu-icon .bar {
+        height: 3px;
+        width: 100%;
+        background-color: var(--accent-color);
+        border-radius: 2px;
+        transition: transform var(--transition-speed) ease,
+          opacity var(--transition-speed) ease;
+      }
+
+      .menu-icon.active .bar:nth-child(1) {
+        transform: translateY(9.5px) rotate(45deg);
+      }
+
+      .menu-icon.active .bar:nth-child(2) {
+        opacity: 0;
+      }
+
+      .menu-icon.active .bar:nth-child(3) {
+        transform: translateY(-9.5px) rotate(-45deg);
+      }
+
+      @media (max-width: 1024px) {
+        .menu {
+          top: 20px;
+          left: 20px;
+        }
+
+        .menu-icon {
+          width: 28px;
+          height: 20px;
+        }
+
+        .menu-icon.active .bar:nth-child(1) {
+          transform: translateY(8.5px) rotate(45deg);
+        }
+
+        .menu-icon.active .bar:nth-child(3) {
+          transform: translateY(-8.5px) rotate(-45deg);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .menu {
+          top: 15px;
+          left: 15px;
+          width: 40px;
+          height: 40px;
+        }
+
+        .menu-icon {
+          width: 24px;
+          height: 18px;
+        }
+
+        .menu-icon.active .bar:nth-child(1) {
+          transform: translateY(7.5px) rotate(45deg);
+        }
+
+        .menu-icon.active .bar:nth-child(3) {
+          transform: translateY(-7.5px) rotate(-45deg);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .menu {
+          top: 12px;
+          left: 12px;
+          width: 36px;
+          height: 36px;
+        }
+
+        .menu-icon {
+          width: 22px;
+          height: 16px;
+        }
+
+        .menu-icon.active .bar:nth-child(1) {
+          transform: translateY(6.5px) rotate(45deg);
+        }
+
+        .menu-icon.active .bar:nth-child(3) {
+          transform: translateY(-6.5px) rotate(-45deg);
+        }
+      }
+
+      /* Title Container */
+      .titles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .title {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        text-align: center;
+      }
+
+      .title-1 {
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .title-2 {
+        top: calc(50% - 80px);
+        transform: translate(-50%, -50%);
+      }
+
+      .title-3 {
+        top: calc(50% + 80px);
+        transform: translate(-50%, -50%);
+      }
+
+      .titles h1 {
+        color: var(--text-color);
+        font-weight: 700;
+        font-style: italic;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+
+      .title-1 h1 {
+        text-align: center;
+        font-size: clamp(60px, 15vw, 200px);
+        white-space: nowrap;
+      }
+
+      .title-2 h1 {
+        text-align: center;
+        font-size: clamp(40px, 10vw, 140px);
+      }
+
+      .title-3 h1 {
+        text-align: center;
+        font-size: clamp(50px, 13vw, 180px);
+        color: var(--accent-color);
+      }
+
+      @media (max-width: 1024px) {
+        .title {
+          width: 90%;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .title {
+          width: 85%;
+        }
+
+        .title-2 {
+          top: calc(50% - 60px);
+        }
+
+        .title-3 {
+          top: calc(50% + 60px);
+        }
+
+        .title-2 h1 {
+          font-size: clamp(32px, 9vw, 120px);
+        }
+
+        .title-3 h1 {
+          font-size: clamp(40px, 11vw, 160px);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .title {
+          width: 80%;
+        }
+
+        .title-2 {
+          top: calc(50% - 40px);
+        }
+
+        .title-3 {
+          top: calc(50% + 40px);
+        }
+
+        .title-1 h1 {
+          font-size: clamp(40px, 13vw, 160px);
+        }
+
+        .title-2 h1 {
+          font-size: clamp(28px, 8vw, 100px);
+        }
+
+        .title-3 h1 {
+          font-size: clamp(34px, 10vw, 140px);
+        }
+      }
+
+      /* Side Menu */
+      .side-menu {
+        position: fixed;
+        top: 0;
+        left: calc(var(--menu-width) * -1);
+        width: var(--menu-width);
+        height: 100%;
+        background-color: rgba(4, 0, 23, 0.95);
+        backdrop-filter: blur(10px);
+        display: flex;
+        flex-direction: column;
+        padding-top: 100px;
+        transition: left var(--transition-speed) ease;
+        z-index: 1000;
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .side-menu a {
+        position: relative;
+        padding: 15px 30px;
+        text-decoration: none;
+        color: var(--text-color);
+        font-size: 24px;
+        font-weight: 500;
+        transition: all var(--transition-speed);
+      }
+
+      /* Underline on hover */
+      .side-menu a::after {
+        content: "";
+        position: absolute;
+        left: 30px;
+        bottom: 10px;
+        width: 0;
+        height: 2px;
+        background-color: var(--accent-color);
+        transition: width var(--transition-speed) ease;
+      }
+
+      .side-menu a:hover::after {
+        width: calc(100% - 60px);
+      }
+
+      /* Active state */
+      .side-menu a.active {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .side-menu.active {
+        left: 0;
+      }
+
+      /* Overlay when menu is open */
+      .menu-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--transition-speed) ease,
+          visibility var(--transition-speed) ease;
+      }
+
+      .menu-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 1024px) {
+        .logo img {
+          /* fallback if needed */
+          width: clamp(180px, 20vw, 350px);
+        }
+
+        .menu {
+          top: 20px;
+          left: 20px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .home {
+          padding: 20px 0;
+        }
+
+        .logo img {
+          width: clamp(150px, 25vw, 300px);
+        }
+
+        .menu {
+          top: 15px;
+          left: 15px;
+          width: 40px;
+          height: 40px;
+        }
+
+        .menu-icon {
+          width: 25px;
+          height: 18px;
+        }
+
+        .side-menu {
+          width: 250px;
+          left: -250px;
+        }
+
+        .side-menu a {
+          font-size: 20px;
+          padding: 12px 25px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .logo img {
+          width: clamp(120px, 30vw, 250px);
+        }
+
+        .menu {
+          top: 12px;
+          left: 12px;
+          width: 36px;
+          height: 36px;
+        }
+
+        .menu-icon {
+          width: 22px;
+          height: 16px;
+        }
+
+        .side-menu {
+          width: 230px;
+          left: -230px;
+        }
+
+        .side-menu a {
+          font-size: 18px;
+          padding: 12px 20px;
+        }
+
+        .side-menu a::after {
+          left: 20px;
+        }
+
+        .side-menu a:hover::after {
+          width: calc(100% - 40px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="home">
+        <div class="logo">
+          <img src="./assets/astra.png" alt="Astra Logo" />
+        </div>
+      </div>
+
+      <!-- Menu icon-->
+      <div class="menu">
+        <div class="menu-icon" id="menu-icon">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+
+      <!-- Titles at start-->
+      <div class="titles">
+        <div class="title title-1">
+          <h1>Make</h1>
+        </div>
+        <div class="title title-2">
+          <h1>The</h1>
+        </div>
+        <div class="title title-3">
+          <h1>Difference</h1>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Menu -->
+    <div id="side-menu" class="side-menu">
+      <a href="./pages/talento/talento.html">Talento</a>
+      <a href="./pages/proyectos/proyectos.html">Proyectos</a>
+      <a href="./pages/contacto/contacto.html">Contacto</a>
+    </div>
+
+    <!-- Menu Overlay -->
+    <div id="menu-overlay" class="menu-overlay"></div>
+
+    <script>
+      // Sequential animations with GSAP for the titles
+      const tl = gsap.timeline();
+      // First, animate "Make"
+      tl.fromTo(
+        ".title-1",
+        { x: -60, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.5,
+          ease: "power3.out",
+        }
+      );
+      // Then animate "Make" out after a delay
+      tl.to(".title-1", {
+        x: 60,
+        opacity: 0,
+        duration: 0.5,
+        delay: 0.5,
+        ease: "power3.in",
+      });
+      // Then animate "The" and "Difference" together with a slight delay between them
+      tl.fromTo(
+        ".title-2",
+        { x: -40, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.5,
+          ease: "power3.out",
+        }
+      );
+      tl.fromTo(
+        ".title-3",
+        { x: -40, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.5,
+          ease: "power3.out",
+        },
+        "-=0.4" // Slight overlap with previous animation
+      );
+      // Then animate them out
+      tl.to([".title-2", ".title-3"], {
+        x: 40,
+        opacity: 0,
+        duration: 0.5,
+        delay: 0.9,
+        stagger: 0.2,
+        ease: "power3.in",
+      });
+      // Animate logo and menu after titles animation
+      anime.timeline().add({
+        targets: ".logo, .menu",
+        opacity: [0, 1],
+        translateY: [50, 0],
+        easing: "easeOutExpo",
+        duration: 1500,
+        delay: (el, i) => 4000 + 100 * i,
+      });
+      // Menu toggle with improved functionality
+      const menuIcon = document.getElementById("menu-icon");
+      const sideMenu = document.getElementById("side-menu");
+      const menuOverlay = document.getElementById("menu-overlay");
+      menuIcon.addEventListener("click", toggleMenu);
+      menuOverlay.addEventListener("click", closeMenu);
+      function toggleMenu() {
+        menuIcon.classList.toggle("active");
+        sideMenu.classList.toggle("active");
+        menuOverlay.classList.toggle("active");
+        // Prevent body scrolling when menu is open
+        document.body.style.overflow = sideMenu.classList.contains("active")
+          ? "hidden"
+          : "";
+      }
+      function closeMenu() {
+        menuIcon.classList.remove("active");
+        sideMenu.classList.remove("active");
+        menuOverlay.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+      // Link click handling
+      const links = sideMenu.querySelectorAll("a");
+      links.forEach((link) => {
+        link.addEventListener("click", () => {
+          // Remove active class from all links
+          links.forEach((l) => l.classList.remove("active"));
+          // Add active class to clicked link
+          link.classList.add("active");
+          // Close menu on mobile after clicking a link
+          if (window.innerWidth <= 768) {
+            closeMenu();
+          }
+        });
+      });
+      // Handle window resize to reset menu state on larger screens
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 768 && sideMenu.classList.contains("active")) {
+          closeMenu();
+        }
+      });
+    </script>
+  </body>
+</html>
